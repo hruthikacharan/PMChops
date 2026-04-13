@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMChops</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0A0A0A;
+  --card: #141414;
+  --card2: #1C1C1C;
+  --text: #F0EEE8;
+  --muted: #666660;
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.2);
+  --done-bg: #0F0F0F;
+  --green: #1D9E75;
+  --green-light: #0A2A20;
+
+  --discovery: #0A2A20;    --discovery-tx: #5DCAA5;
+  --strategy: #16143A;     --strategy-tx: #AFA9EC;
+  --execution: #0A1C30;    --execution-tx: #85B7EB;
+  --metrics: #2A1A04;      --metrics-tx: #EF9F27;
+  --communication: #2A1008; --communication-tx: #F0997B;
+  --leadership: #280D1C;   --leadership-tx: #ED93B1;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0 0 5rem;
+}
+
+/* TOP BAR */
+.topbar {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.topbar-why {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+}
+.topbar-why a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-style: normal;
+  font-weight: 500;
+}
+.topbar-why a:hover { opacity: 0.75; }
+.topbar-email-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border-hover);
+  background: var(--card2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.topbar-email-btn:hover { background: var(--card); }
+
+/* MAIN LAYOUT */
+.page { max-width: 980px; margin: 0 auto; padding: 2.5rem 2rem 0; }
+
+.header { margin-bottom: 2rem; }
+.header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 0.4rem;
+}
+.header p { font-size: 14px; color: var(--muted); font-weight: 300; }
+
+/* PROGRESS */
+.progress-row {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 1.75rem;
+}
+.progress-track {
+  flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--green); border-radius: 2px;
+  width: 0%; transition: width 0.4s ease;
+}
+.progress-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* FILTERS */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.75rem; }
+.fb {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; padding: 5px 13px; border-radius: 20px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--muted); cursor: pointer; transition: all 0.12s;
+}
+.fb:hover { border-color: var(--border-hover); color: var(--text); }
+.fb.on { background: var(--green); color: #fff; border-color: var(--green); }
+
+/* WEEK */
+.week-label {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 2rem 0 0.7rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 9px;
+}
+
+/* CARD */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  cursor: pointer;
+  transition: border-color 0.12s, transform 0.1s, background 0.2s;
+  user-select: none;
+}
+.card:hover { border-color: var(--border-hover); transform: translateY(-1px); }
+.card:active { transform: translateY(0); }
+.card.done { background: var(--done-bg); opacity: 0.5; }
+
+.card-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 7px;
+}
+.tag {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 20px;
+}
+.day-num { font-size: 11px; color: var(--muted); padding-top: 2px; }
+.card-q { font-size: 13px; line-height: 1.58; color: var(--text); }
+
+/* ANSWER MODAL */
+.overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 100;
+  align-items: center; justify-content: center;
+  padding: 1.5rem;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--card2);
+  border: 1px solid var(--border-hover);
+  border-radius: 16px;
+  width: 100%; max-width: 520px;
+  padding: 1.75rem;
+  position: relative;
+}
+.modal-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: none; border: none; cursor: pointer;
+  font-size: 18px; color: var(--muted); line-height: 1;
+  padding: 4px 8px; border-radius: 6px;
+}
+.modal-close:hover { background: var(--bg); }
+.modal-tag { margin-bottom: 10px; }
+.modal-day { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.modal-q {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px; line-height: 1.4;
+  margin-bottom: 1.25rem; font-weight: 400;
+}
+.modal textarea {
+  width: 100%; min-height: 120px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; line-height: 1.6;
+  color: var(--text); background: var(--bg);
+  border: 1px solid var(--border-hover);
+  border-radius: 8px; padding: 10px 12px;
+  resize: vertical; outline: none;
+  transition: border-color 0.15s;
+}
+.modal textarea:focus { border-color: var(--green); }
+.modal textarea::placeholder { color: var(--muted); }
+.modal-actions {
+  display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+}
+.btn-primary {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500;
+  padding: 8px 18px; border-radius: 8px;
+  border: none; background: var(--green);
+  color: #fff; cursor: pointer; transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-secondary {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; padding: 8px 18px; border-radius: 8px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--muted); cursor: pointer; transition: all 0.12s;
+}
+.btn-secondary:hover { border-color: var(--border-hover); color: var(--text); }
+
+/* WHY MODAL */
+.why-modal {
+  background: var(--card2);
+  border: 1px solid var(--border-hover);
+  border-radius: 16px;
+  width: 100%; max-width: 480px;
+  padding: 2rem;
+  position: relative;
+}
+.why-modal h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px; font-weight: 400;
+  margin-bottom: 1rem; line-height: 1.3;
+}
+.why-modal p {
+  font-size: 14px; line-height: 1.75;
+  color: var(--muted); margin-bottom: 0.85rem;
+}
+.why-modal p:last-of-type { margin-bottom: 1.25rem; }
+.why-modal strong { color: var(--text); font-weight: 500; }
+
+/* EMAIL MODAL */
+.email-modal {
+  background: var(--card2);
+  border: 1px solid var(--border-hover);
+  border-radius: 16px;
+  width: 100%; max-width: 480px;
+  padding: 1.75rem;
+  position: relative;
+}
+.email-modal h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px; font-weight: 400;
+  margin-bottom: 0.5rem;
+}
+.email-modal p { font-size: 13px; color: var(--muted); margin-bottom: 1.1rem; line-height: 1.6; }
+.email-modal input {
+  width: 100%;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--border-hover);
+  border-radius: 8px; padding: 9px 12px;
+  outline: none; transition: border-color 0.15s;
+  margin-bottom: 10px;
+}
+.email-modal input:focus { border-color: var(--green); }
+.email-hint { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--green); color: #fff;
+  font-size: 13px; padding: 10px 20px; border-radius: 20px;
+  opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 200;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.reset-btn {
+  display: block; margin: 2.5rem auto 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; color: var(--muted);
+  background: none; border: none; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.reset-btn:hover { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-why">
+    Not sure if product management is for you? &nbsp;<a onclick="openWhy()">Here's why this is worth doing anyway.</a>
+  </div>
+  <button class="topbar-email-btn" onclick="openEmailModal()">✉ Email my progress</button>
+</div>
+
+<!-- MAIN -->
+<div class="page">
+  <div class="header">
+    <h1>99-day PM<br>training</h1>
+    <p>One exercise a day. Click a card to write your answer — then mark it done.</p>
+  </div>
+
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" id="bar"></div></div>
+    <div class="progress-label" id="cnt">0 / 99 done</div>
+  </div>
+
+  <div class="filters" id="filters">
+    <button class="fb on" data-f="all">All</button>
+    <button class="fb" data-f="discovery">Discovery</button>
+    <button class="fb" data-f="strategy">Strategy</button>
+    <button class="fb" data-f="execution">Execution</button>
+    <button class="fb" data-f="metrics">Metrics</button>
+    <button class="fb" data-f="communication">Communication</button>
+    <button class="fb" data-f="leadership">Leadership</button>
+  </div>
+
+  <div id="main"></div>
+  <button class="reset-btn" onclick="resetAll()">Reset all progress</button>
+</div>
+
+<!-- ANSWER MODAL -->
+<div class="overlay" id="answerOverlay" onclick="closeAnswerIfOutside(event)">
+  <div class="modal" id="answerModal">
+    <button class="modal-close" onclick="closeAnswer()">✕</button>
+    <div class="modal-day" id="aDay"></div>
+    <div class="modal-tag" id="aTag"></div>
+    <div class="modal-q" id="aQ"></div>
+    <textarea id="aText" placeholder="Write your answer here..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="markDoneFromModal()">Mark done</button>
+      <button class="btn-secondary" onclick="emailThisAnswer()">Email this answer to myself</button>
+      <button class="btn-secondary" onclick="closeAnswer()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- WHY MODAL -->
+<div class="overlay" id="whyOverlay" onclick="closeWhyIfOutside(event)">
+  <div class="why-modal">
+    <button class="modal-close" onclick="closeWhy()">✕</button>
+    <h2>You don't have to become a PM.<br>But this will still change how you think.</h2>
+    <p>Product management is really just <strong>structured curiosity</strong> — the practice of noticing problems, asking why they exist, and imagining what could be better. Those skills are useful everywhere.</p>
+    <p>Whether you end up in PM, marketing, design, consulting, or building something of your own — the person who can <strong>define a problem clearly, prioritise without panic, and communicate with precision</strong> is always the most valuable person in the room.</p>
+    <p>99 days of this won't lock you into a career. It'll just make you sharper, more confident, and a lot harder to replace.</p>
+    <p style="font-style:italic;">Keep going. See what you discover about yourself.</p>
+    <button class="btn-primary" onclick="closeWhy()">Got it, back to the exercises</button>
+  </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div class="overlay" id="emailOverlay" onclick="closeEmailIfOutside(event)">
+  <div class="email-modal">
+    <button class="modal-close" onclick="closeEmailModal()">✕</button>
+    <h2>Email your progress</h2>
+    <p>Enter your email and we'll open a pre-filled message with all your answers so far. Nothing is sent automatically — you hit send.</p>
+    <input type="email" id="emailInput" placeholder="your@email.com" />
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="sendProgressEmail()">Open email</button>
+      <button class="btn-secondary" onclick="closeEmailModal()">Cancel</button>
+    </div>
+    <p class="email-hint">This uses your device's email app. Your answers never leave your browser.</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+var TC = {
+  discovery:     ['var(--discovery)',     'var(--discovery-tx)'],
+  strategy:      ['var(--strategy)',      'var(--strategy-tx)'],
+  execution:     ['var(--execution)',     'var(--execution-tx)'],
+  metrics:       ['var(--metrics)',       'var(--metrics-tx)'],
+  communication: ['var(--communication)','var(--communication-tx)'],
+  leadership:    ['var(--leadership)',    'var(--leadership-tx)']
+};
+
+var EX = [
+  [1,'discovery','Pick an app you used today. Who is its primary user? Write 3 sentences describing them.'],
+  [2,'discovery','Find one person near you. Ask them what task they most wish was easier. Just listen.'],
+  [3,'strategy','Open any app. What problem does it solve? What\'s the second problem it could solve but doesn\'t?'],
+  [4,'metrics','If you ran Swiggy, what single number would you check every morning? Why that one?'],
+  [5,'execution','Write a one-sentence product brief for a "find a study buddy" feature in a learning app.'],
+  [6,'communication','Explain what a Product Manager does to someone who\'s never heard the title. Zero jargon.'],
+  [7,'discovery','Observe a stranger completing a task — ordering food, paying. What friction did you notice?'],
+  [8,'strategy','Pick a product you love. Who\'s its biggest competitor and what does the competitor do better?'],
+  [9,'metrics','What\'s the difference between a vanity metric and an actionable metric? Give one example of each.'],
+  [10,'execution','Write 3 acceptance criteria for: "user can save a delivery address."'],
+  [11,'discovery','Interview yourself. What\'s a task you do weekly that\'s unnecessarily hard? Write it as a user problem.'],
+  [12,'strategy','What does product-market fit mean in one sentence? Give an example of a product that has it.'],
+  [13,'communication','Write a 3-bullet Slack message to your engineer explaining a new feature request. Specific and kind.'],
+  [14,'execution','Sketch a wireframe of a login screen on paper. Identify every decision made on that screen.'],
+  [15,'metrics','A feature launched 2 weeks ago. What 3 questions would tell you if it\'s working?'],
+  [16,'discovery','Find a 1-star app review. What\'s the real underlying user need being expressed?'],
+  [17,'strategy','What\'s the difference between a roadmap and a backlog? When would you show each?'],
+  [18,'leadership','A designer and engineer disagree on how a feature should work. What\'s your role in that room?'],
+  [19,'execution','Write a user story: "As a [user], I want [action] so that [benefit]." Make it specific, not generic.'],
+  [20,'communication','You need to say no to a stakeholder\'s feature request. Write the message. Honest, not brutal.'],
+  [21,'discovery','Week 3 reflection: what\'s one thing you\'ve noticed about how people use products differently than designers expect?'],
+  [22,'strategy','What\'s a north star metric? Pick a product and propose one for it.'],
+  [23,'metrics','What\'s the difference between DAU, WAU, and MAU? When does each matter most?'],
+  [24,'execution','Take any feature and write its edge cases. What if the user has no internet? What if the session expires?'],
+  [25,'discovery','What\'s "jobs to be done"? Apply the framework to why someone buys a milkshake.'],
+  [26,'strategy','What\'s a 2×2 prioritisation matrix? Draw one and place 4 imaginary features on it.'],
+  [27,'communication','Write a one-page PRD for a simple feature: "mark notification as read."'],
+  [28,'leadership','Your team says a feature will take 3 weeks. You hoped for 1 week. What do you do?'],
+  [29,'metrics','What\'s churn? Why does it sometimes matter more than acquisition in certain products?'],
+  [30,'execution','Write a launch checklist for releasing a new feature. Minimum 8 items.'],
+  [31,'discovery','What\'s the difference between a user interview and a usability test? When would you use each?'],
+  [32,'strategy','Pick a startup you admire. What\'s their moat — the thing that makes them hard to copy?'],
+  [33,'metrics','What does "conversion rate" mean? Give 3 different contexts where it matters differently.'],
+  [34,'execution','A bug is reported: checkout fails for 5% of users. Write your first 5 steps.'],
+  [35,'communication','Write a product update email to your company. One feature shipped. Under 100 words.'],
+  [36,'discovery','What\'s an affinity map? Group these complaints into themes: slow, confusing, ugly, expensive, broken, annoying.'],
+  [37,'strategy','What\'s the difference between B2B and B2C product thinking? Give one example of each.'],
+  [38,'leadership','Your team is demotivated after a feature was cut. What do you say to them?'],
+  [39,'metrics','What\'s an A/B test? Design a simple one for a "buy now" button colour change.'],
+  [40,'execution','Rewrite this bad user story into a good one: "As an admin, I want a dashboard."'],
+  [41,'discovery','What\'s the difference between qualitative and quantitative research? When do you need both?'],
+  [42,'strategy','What does MVP mean? Build the smallest possible MVP concept for a carpooling app.'],
+  [43,'communication','A VP asks for a feature that contradicts your roadmap. Write a 3-sentence response.'],
+  [44,'metrics','What\'s activation rate? Why do many products struggle with it even after strong acquisition?'],
+  [45,'execution','Write a definition of done for a new onboarding flow.'],
+  [46,'discovery','Find a product with terrible onboarding. List every friction point in the first 3 minutes of use.'],
+  [47,'strategy','What\'s feature creep? Give a real example and explain how a PM prevents it.'],
+  [48,'leadership','How do you give feedback to a designer whose work isn\'t meeting the brief? Write what you\'d say.'],
+  [49,'metrics','What\'s retention? What does a good retention curve look like versus a bad one?'],
+  [50,'execution','Halfway! Write 3 PM skills you\'ve started to build. Write 2 you want to develop next.'],
+  [51,'communication','What\'s a product strategy document? Write a 5-line version for a fictional meal planning app.'],
+  [52,'discovery','What\'s a persona? Create one for a budgeting app: name, job, goal, biggest frustration.'],
+  [53,'strategy','What\'s positioning? Write one positioning statement for a meditation app targeting college students.'],
+  [54,'metrics','What\'s NPS (Net Promoter Score)? What are its real limitations as a product metric?'],
+  [55,'execution','Write a risk register for a payments feature launch. 5 risks, one mitigation each.'],
+  [56,'leadership','How do you align a team around a shared goal? Describe your process in 5 concrete steps.'],
+  [57,'discovery','What\'s a customer journey map? Sketch one (on paper) for ordering food online.'],
+  [58,'strategy','What\'s platform thinking? Give an example of a product that successfully became a platform.'],
+  [59,'communication','Write a "why we\'re not building this" explanation for a feature your team has rejected.'],
+  [60,'metrics','What\'s LTV (lifetime value)? How would you estimate it for a ₹99/month subscription app?'],
+  [61,'execution','A feature is 80% done and the engineer is stuck. What do you do?'],
+  [62,'discovery','What\'s survey fatigue? How do you still get useful survey responses from real users?'],
+  [63,'strategy','What\'s the difference between a product vision and a product strategy?'],
+  [64,'leadership','You disagree with your manager\'s product decision. What do you actually do about it?'],
+  [65,'metrics','What\'s time to value? Why does it matter most during a user\'s first session?'],
+  [66,'execution','Write a go-to-market checklist for an app launching in India. Minimum 6 items.'],
+  [67,'communication','Explain technical debt to a non-technical stakeholder. Keep it under 60 words.'],
+  [68,'discovery','What\'s a diary study? When would you choose it over a standard user interview?'],
+  [69,'strategy','What\'s a growth loop? Describe one for a referral feature in a consumer app.'],
+  [70,'metrics','What\'s feature adoption rate? Design a simple, repeatable way to measure it.'],
+  [71,'execution','Write all the edge cases for: "user changes their email address in account settings."'],
+  [72,'leadership','How do you run a good retrospective? Write a tight 30-minute agenda.'],
+  [73,'discovery','What\'s contextual inquiry? How is it different from a traditional lab usability test?'],
+  [74,'strategy','What\'s horizontal vs vertical product strategy? Give one real example of each.'],
+  [75,'communication','Write a stakeholder update for a feature that\'s 2 weeks delayed. Transparent, not defensive.'],
+  [76,'metrics','What\'s funnel analysis? Map the full funnel for signing up to a new app.'],
+  [77,'execution','What\'s a spike? When would you ask your engineering team to run one before building?'],
+  [78,'leadership','A team member is consistently missing deadlines. How do you handle it as a PM?'],
+  [79,'discovery','What\'s desirability testing? How would you run a simple version in a single day?'],
+  [80,'strategy','What\'s blue ocean strategy? Is there a blue ocean in any product space you follow?'],
+  [81,'metrics','What\'s cohort analysis? Why is it more useful than looking at overall averages?'],
+  [82,'execution','Write a "definition of ready" — what criteria must be met before a story enters a sprint?'],
+  [83,'communication','Write a 2-minute product pitch for an app that helps people find last-minute house cleaners.'],
+  [84,'discovery','What\'s empathy mapping? Create one for a user trying to file taxes online for the first time.'],
+  [85,'strategy','What\'s lock-in? Name 3 products that use it — without being predatory about it.'],
+  [86,'leadership','How do you onboard a new engineer to your product area? Write a structured first-week plan.'],
+  [87,'metrics','What\'s p50 vs p99 latency? Why should a PM — not just an engineer — care about this?'],
+  [88,'execution','You have 4 features and 2 engineers for 2 weeks. Walk through how you decide what to build.'],
+  [89,'communication','Write a user-facing FAQ about an upcoming change to how notifications work in your app.'],
+  [90,'discovery','What\'s assumption mapping? List 5 core assumptions behind a grocery delivery app.'],
+  [91,'strategy','What does build vs buy vs partner mean in practice? Give a real example of each decision.'],
+  [92,'metrics','What\'s error rate? What level of error rate is acceptable in a payments checkout flow?'],
+  [93,'execution','Write a post-mortem for a feature that had to be rolled back after launch. Be fully honest.'],
+  [94,'leadership','How do you build genuine trust with an engineering team that\'s sceptical of PMs?'],
+  [95,'communication','Write a product vision statement for an app that helps elderly people video call their family.'],
+  [96,'discovery','What\'s generative vs evaluative research? Give one concrete research method for each type.'],
+  [97,'strategy','What\'s the real difference between a feature, a product, and a platform? Give examples.'],
+  [98,'leadership','What kind of PM do you want to be? Write your personal product management philosophy in 5 sentences.'],
+  [99,'leadership','Day 99. What did you learn? Write 3 things you now believe about building good products that you didn\'t believe on Day 1.']
+];
+
+var WEEKS = [
+  ['Week 1–2 — Curiosity & observation', 1, 14],
+  ['Week 3–4 — Foundations', 15, 28],
+  ['Week 5–6 — Thinking like a PM', 29, 42],
+  ['Week 7–8 — Depth & craft', 43, 56],
+  ['Week 9–10 — Execution & communication', 57, 70],
+  ['Week 11–12 — Strategy & leadership', 71, 84],
+  ['Week 13–14 — Mastery', 85, 99]
+];
+
+var done = [];
+var answers = {};
+try { done = JSON.parse(localStorage.getItem('pm99_done') || '[]'); } catch(e) {}
+try { answers = JSON.parse(localStorage.getItem('pm99_answers') || '{}'); } catch(e) {}
+var af = 'all';
+var activeDay = null;
+
+function save() {
+  try {
+    localStorage.setItem('pm99_done', JSON.stringify(done));
+    localStorage.setItem('pm99_answers', JSON.stringify(answers));
+  } catch(e) {}
+}
+
+function updateProgress() {
+  var pct = Math.round(done.length / 99 * 100);
+  document.getElementById('bar').style.width = pct + '%';
+  document.getElementById('cnt').textContent = done.length + ' / 99 done';
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2500);
+}
+
+/* CARD OPEN */
+function openCard(day) {
+  var ex = EX[day - 1];
+  activeDay = day;
+  var tc = TC[ex[1]];
+  document.getElementById('aDay').textContent = 'Day ' + day + ' of 99';
+  document.getElementById('aTag').innerHTML = '<span class="tag" style="background:' + tc[0] + ';color:' + tc[1] + ';">' + ex[1] + '</span>';
+  document.getElementById('aQ').textContent = ex[2];
+  document.getElementById('aText').value = answers[day] || '';
+  document.getElementById('answerOverlay').classList.add('open');
+  setTimeout(function() { document.getElementById('aText').focus(); }, 100);
+}
+
+function saveAnswer() {
+  var val = document.getElementById('aText').value.trim();
+  if (val && activeDay) { answers[activeDay] = val; save(); }
+}
+
+function closeAnswer() {
+  saveAnswer();
+  document.getElementById('answerOverlay').classList.remove('open');
+  render();
+}
+
+function closeAnswerIfOutside(e) {
+  if (e.target === document.getElementById('answerOverlay')) closeAnswer();
+}
+
+function markDoneFromModal() {
+  saveAnswer();
+  if (activeDay && done.indexOf(activeDay) === -1) {
+    done.push(activeDay);
+    save();
+    updateProgress();
+    showToast('Day ' + activeDay + ' done ✓');
+  }
+  document.getElementById('answerOverlay').classList.remove('open');
+  render();
+}
+
+function emailThisAnswer() {
+  saveAnswer();
+  var ex = EX[activeDay - 1];
+  var ans = answers[activeDay] || '(no answer written yet)';
+  var subject = encodeURIComponent('PM Training — Day ' + activeDay + ' answer');
+  var body = encodeURIComponent('Day ' + activeDay + ' — ' + ex[1] + '\n\nQuestion:\n' + ex[2] + '\n\nMy answer:\n' + ans);
+  window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
+}
+
+/* WHY MODAL */
+function openWhy() { document.getElementById('whyOverlay').classList.add('open'); }
+function closeWhy() { document.getElementById('whyOverlay').classList.remove('open'); }
+function closeWhyIfOutside(e) { if (e.target === document.getElementById('whyOverlay')) closeWhy(); }
+
+/* EMAIL PROGRESS MODAL */
+function openEmailModal() { document.getElementById('emailOverlay').classList.add('open'); }
+function closeEmailModal() { document.getElementById('emailOverlay').classList.remove('open'); }
+function closeEmailIfOutside(e) { if (e.target === document.getElementById('emailOverlay')) closeEmailModal(); }
+
+function sendProgressEmail() {
+  var email = document.getElementById('emailInput').value.trim();
+  if (!email) { showToast('Please enter your email'); return; }
+
+  var lines = ['My 99-Day PM Training Progress', '================================', done.length + ' of 99 days completed', ''];
+  EX.forEach(function(ex) {
+    var d = ex[0];
+    if (done.indexOf(d) > -1 || answers[d]) {
+      lines.push('Day ' + d + ' — ' + ex[1]);
+      lines.push('Q: ' + ex[2]);
+      lines.push('A: ' + (answers[d] || '(marked done, no written answer)'));
+      lines.push('');
+    }
+  });
+
+  var subject = encodeURIComponent('My PM Training Progress — ' + done.length + '/99 done');
+  var body = encodeURIComponent(lines.join('\n'));
+  window.location.href = 'mailto:' + encodeURIComponent(email) + '?subject=' + subject + '&body=' + body;
+  closeEmailModal();
+}
+
+function resetAll() {
+  if (confirm('Reset all progress and answers?')) {
+    done = []; answers = {}; save(); updateProgress(); render();
+  }
+}
+
+/* RENDER */
+function render() {
+  var main = document.getElementById('main');
+  main.innerHTML = '';
+  var list = af === 'all' ? EX : EX.filter(function(e) { return e[1] === af; });
+
+  WEEKS.forEach(function(w) {
+    var wc = list.filter(function(e) { return e[0] >= w[1] && e[0] <= w[2]; });
+    if (!wc.length) return;
+
+    var lbl = document.createElement('p');
+    lbl.className = 'week-label';
+    lbl.textContent = w[0];
+    main.appendChild(lbl);
+
+    var grid = document.createElement('div');
+    grid.className = 'grid';
+
+    wc.forEach(function(e) {
+      var tc = TC[e[1]];
+      var isDone = done.indexOf(e[0]) > -1;
+      var hasAnswer = !!answers[e[0]];
+      var card = document.createElement('div');
+      card.className = 'card' + (isDone ? ' done' : '');
+      card.onclick = function() { openCard(e[0]); };
+      card.innerHTML =
+        '<div class="card-top">' +
+          '<span class="tag" style="background:' + tc[0] + ';color:' + tc[1] + ';">' + e[1] + '</span>' +
+          '<span class="day-num">Day ' + e[0] + (isDone ? ' ✓' : (hasAnswer ? ' ✏' : '')) + '</span>' +
+        '</div>' +
+        '<p class="card-q">' + e[2] + '</p>';
+      grid.appendChild(card);
+    });
+    main.appendChild(grid);
+  });
+}
+
+document.getElementById('filters').addEventListener('click', function(ev) {
+  if (!ev.target.classList.contains('fb')) return;
+  af = ev.target.dataset.f;
+  document.querySelectorAll('.fb').forEach(function(b) { b.classList.remove('on'); });
+  ev.target.classList.add('on');
+  render();
+});
+
+render();
+updateProgress();
+</script>
+</body>
+</html>
